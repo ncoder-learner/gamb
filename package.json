@@ -2,11 +2,11 @@
   "name": "game-hunk-ultimate",
   "version": "2.0.0",
   "private": true,
-  "description": "Game Hunk - authoritative multiplayer gaming lounge",
+  "description": "Game Hunk — free multiplayer High-Low Grid card game",
   "main": "server.js",
   "scripts": {
-    "start": "node server-bootstrap.js",
-    "build": "node --check public/app.js && node --input-type=module --check < public/immersive-table.js && npm test",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check public/highlow.js && npm test",
     "test": "node --test"
   },
   "engines": {
