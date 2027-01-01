@@ -1,5 +1,5 @@
 (()=>{
-const SERVER='https://gamb-eu6t.onrender.com',socket=io(SERVER,{transports:['websocket','polling'],reconnection:true});
+const SERVER='https://highlow-grid-server.onrender.com',socket=io(SERVER,{transports:['websocket','polling'],reconnection:true});
 const $=id=>document.getElementById(id);let me=null,room=null,selected=0,drawn=null,mode='turn',shiftTop=0,shiftBottom=2,peeked=false;
 const call=(event,data={})=>new Promise(resolve=>socket.emit(event,data,r=>resolve(r||{})));
 function toast(s){$('status').textContent=s}
