@@ -72,9 +72,79 @@ button.pilebox:active{transform:translateY(3px) scale(.97);box-shadow:0 2px 0 #0
 .your-seat{grid-area:bottom}
 @media(min-width:761px){.real-table{grid-template-columns:minmax(130px,1fr) minmax(260px,2fr) minmax(130px,1fr);grid-template-rows:auto auto auto}.opponent-top{max-width:280px}.center-zone .pile{flex-direction:row;gap:clamp(8px,1.4vw,18px)}.center-zone .pileunit{display:block}.center-zone .pilebox{width:clamp(68px,8vw,84px);height:clamp(82px,9vw,100px)}}
 @media(max-width:390px){.real-table{grid-template-columns:minmax(0,.85fr) minmax(0,1.5fr) minmax(0,.85fr);gap:7px 4px;padding-inline:5px}.opponent-seat .mini-grid{grid-template-columns:repeat(2,17px)}.opponent-seat .mini-card{height:24px}.center-zone{padding:9px 2px}.center-zone .pilebox{width:51px;height:64px}.center-zone .pileunit .tag{font-size:7px}.center-caption{font-size:8px}.your-seat .grid{grid-template-columns:repeat(2,minmax(0,min(32vw,132px)))}}
+</style><style>
+/* iPhone game view: keep the active table and all turn controls inside one viewport. */
+.drawn-wrap{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px auto 2px;padding:7px 12px;background:#061f1acc;border:1px solid #c3e9d477;border-radius:12px;width:max-content;max-width:100%}
+.drawn-wrap.hidden{display:none!important}
+.drawn-label{font-size:9px;letter-spacing:.13em;font-weight:900;color:#e1f6eb}
+.drawn-card{width:62px;height:82px;flex:0 0 62px;border-radius:8px;background:#f7f5ef;color:#172033;border:2px solid #fff;box-shadow:0 4px 0 #aeb7bf,0 7px 12px #001c16aa;display:flex;align-items:center;justify-content:center;position:relative;animation:card-deal .35s ease both}
+.drawn-card .face-card{display:flex;flex-direction:column;align-items:center;gap:2px;font:800 22px 'Space Grotesk'}
+.drawn-card .face-card span{font-size:24px}
+.turnline{background:#062e27d9;border:1px solid #c5f2db88;border-radius:12px;padding:8px 10px;margin:0 0 8px;font-size:clamp(12px,2.7vw,15px);box-shadow:0 3px 12px #00231c66}
+.seat.active{border:2px solid var(--gold);background:#224b43;box-shadow:0 0 0 2px #f4ca7630,0 4px 14px #001c16aa}
+.seat.active small{color:#ffe0a0;font-weight:900}
+@media(max-width:760px){
+ html,body{height:100%;overflow:hidden}
+ .wrap{height:100dvh;min-height:0;padding:6px 7px;display:flex;flex-direction:column;overflow:hidden}
+ .top{flex:0 0 30px;margin:0 2px 5px}.brand{font-size:15px}.top .tag{font-size:8px}
+ #game{height:calc(100dvh - 43px);min-height:0;display:flex;flex-direction:column;overflow:hidden}
+ #game .gamehead{flex:0 0 34px;margin:0 2px 4px}
+ #game .gamehead h2{font-size:17px;margin:1px 0}
+ #game .gamehead .eyebrow{font-size:8px}
+ #game .roomcode{font-size:12px}
+ #game .seats{flex:0 0 43px;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 0 5px}
+ #game .seat{padding:5px 3px;border-radius:8px}
+ #game .seat b{font-size:10px}
+ #game .seat small{font-size:8px;line-height:1.1}
+ #game .board{flex:1;min-height:0;display:block;overflow:hidden}
+ #game .side{display:none}
+ #game .table{height:100%;min-height:0;border-width:3px;border-radius:17px;padding:7px 5px;display:flex;flex-direction:column;justify-content:space-between;gap:4px;overflow:hidden}
+ #game .turnline{flex:0 0 auto;padding:6px 5px;margin:0;font-size:12px}
+ #game .real-table{flex:1;min-height:0;grid-template-rows:auto minmax(0,1fr) auto;gap:5px;padding:6px 4px;border-radius:13px}
+ #game .opponent-top{max-width:170px}
+ #game .opponent-seat .mini-player{padding:4px 2px 5px}
+ #game .opponent-seat strong{font-size:9px}
+ #game .opponent-seat small{font-size:7px}
+ #game .opponent-seat .mini-grid{grid-template-columns:repeat(2,16px);gap:2px;margin:3px auto 0}
+ #game .opponent-seat .mini-card{height:21px}
+ #game .center-zone{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:5px 2px;overflow:hidden}
+ #game .center-caption{font-size:7px}
+ #game .center-zone .pile{flex-direction:row;gap:clamp(4px,2vw,10px);margin:5px 0}
+ #game .center-zone .pileunit{display:flex;gap:2px}
+ #game .center-zone .pileunit .tag{font-size:7px}
+ #game .center-zone .pilebox{width:clamp(42px,12vw,54px);height:clamp(54px,15vw,68px);font-size:14px}
+ #game .deck-mark{font-size:18px}
+ #game .pilebox.draw small{font-size:6px;bottom:4px}
+ #game .drawn-wrap{margin:3px auto 0;padding:4px 7px;gap:7px}
+ #game .drawn-label{font-size:7px}
+ #game .drawn-card{width:43px;height:57px;flex-basis:43px}
+ #game .drawn-card .face-card{font-size:16px}
+ #game .drawn-card .face-card span{font-size:18px}
+ #game .your-seat{padding:5px 3px 3px}
+ #game .seat-label{font-size:8px}
+ #game .cardhint{font-size:8px;margin:2px 0}
+ #game .your-seat .grid{grid-template-columns:repeat(2,minmax(0,min(24vw,83px)));gap:5px;margin:4px auto 2px}
+ #game .your-seat .card{height:clamp(68px,19vw,86px);max-width:83px;border-radius:7px;font-size:20px}
+ #game .your-seat .card .pip{font-size:24px}
+ #game .your-seat .card .corner{font-size:9px;top:4px;left:4px}
+ #game .your-seat .card .corner.bottom{top:auto;left:auto;bottom:4px;right:4px}
+ #game .actionhint{flex:0 0 auto;font-size:9px;line-height:1.2;margin:2px 0}
+ #game .status{flex:0 0 auto;min-height:13px;font-size:9px;margin:0}
+ #game .actions{flex:0 0 auto;gap:5px}
+ #game .actions button{min-height:35px;padding:6px 4px;font-size:10px;border-radius:9px}
+ #game .actions.hidden{display:none!important}
+}
+@media(max-width:390px) and (max-height:740px){
+ #game .real-table{grid-template-rows:auto minmax(0,1fr) auto}
+ #game .your-seat .card{height:65px}
+ #game .your-seat .grid{gap:4px;margin:2px auto}
+ #game .center-zone .pilebox{width:39px;height:50px}
+ #game .turnline{font-size:10px;padding:5px}
+ #game .actionhint{font-size:8px}
+}
 </style></head><body><div class="wrap"><header class="top"><div><div class="brand">GAME <span>HUNK</span></div><div class="tag">HIGH-LOW GRID</div></div><a href="/" class="tag" style="color:var(--muted);text-decoration:none">HOME ↗</a></header>
 <section id="lobby" class="hero panel"><div class="eyebrow">FOUR-PLAYER CARD TABLE</div><h1>HIGH-LOW <em>GRID</em></h1><p>Remember your cards. Make smart swaps. Finish with the lowest score.</p><div class="row center" style="max-width:440px;margin:20px auto 8px"><div class="field"><label>PLAYER NAME</label><input id="name" maxlength="18" placeholder="Enter your name" autocomplete="nickname"></div></div><div class="row center" style="max-width:440px;margin:10px auto"><button class="primary" id="create">CREATE TABLE</button></div><div class="lobbygrid"><div><div class="eyebrow">OPEN TABLES</div><div id="tableList" class="tablelist"><div class="empty">Connecting to tables…</div></div></div><div><div class="eyebrow">PLAY WITH BOTS</div><p style="font-size:13px;color:var(--muted);line-height:1.5">Create a table and fill the empty seats with automatic opponents.</p><button class="ghost" id="refreshTables" style="width:100%">REFRESH TABLES</button><p class="foot">Tap Join to enter an open table. No code needed.</p></div></div><div id="lobbyStatus" class="status"></div></section>
 <section id="room" class="hidden"><div class="gamehead"><div><div class="eyebrow">WAITING ROOM</div><h2>High-Low Grid</h2></div><div style="text-align:right"><div class="tag">TABLE</div><div class="roomcode" id="roomCode">------</div></div></div><div class="panel"><div class="eyebrow">SEATS · 4 PLAYERS</div><div class="seats" id="seats"></div><div class="row center"><button class="primary" id="start" disabled>START GAME</button><button class="ghost" id="fillBots">FILL WITH BOTS</button><button class="ghost" id="copy">COPY INVITE</button><button class="ghost" id="leave">LEAVE TABLE</button></div><p class="foot" id="roomHelp">Fill all four seats. The host starts the round.</p></div></section>
-<section id="game" class="hidden"><div class="gamehead"><div><div class="eyebrow" id="roundLabel">ROUND 1 OF 3</div><h2>High-Low Grid</h2></div><div style="text-align:right"><div class="tag">TABLE</div><div class="roomcode" id="gameCode"></div></div></div><div class="seats" id="gameSeats"></div><div class="board"><main class="table"><div class="turnline" id="turnLine">Waiting for players…</div><div class="real-table"><div class="opponent-seat opponent-top" id="opponentTop"></div><div class="opponent-seat opponent-left" id="opponentLeft"></div><div class="center-zone"><div class="center-caption">CENTER OF THE TABLE</div><div class="pile"><div class="pileunit"><div class="tag">DRAW DECK</div><button class="pilebox draw" id="drawPile"><span class="deck-mark">✦</span><small>DRAW</small></button></div><div class="pileunit"><div class="tag">DISCARD PILE</div><button class="pilebox" id="discardPile">—</button></div><div class="pileunit"><div class="tag">KING PILE</div><div class="pilebox king-stack" id="kingPile">0 / 4</div></div></div><div class="row center"><div id="drawnCard" class="pilebox drawn-card hidden"></div></div></div><div class="opponent-seat opponent-right" id="opponentRight"></div><div class="your-seat"><div class="seat-label">YOUR SIDE · YOUR GRID</div><div class="cardhint">Choose a card in your grid after drawing to swap it.</div><div class="grid" id="myGrid"></div></div></div><div class="actionhint" id="actionHint">Your bottom cards will be revealed briefly at the start of each round.</div><div class="status" id="status"></div><div class="actions" id="turnActions"><button class="primary" id="swap" disabled>SWAP CARD</button><button class="ghost" id="discard" disabled>DISCARD DRAW</button><button class="ghost" id="zero">DECLARE ZERO</button></div><div class="actions hidden" id="shiftActions"><button class="primary" id="confirmShift" disabled>CONFIRM KING SHIFT</button></div><div class="actions hidden" id="hailActions"><button class="primary" id="hailSwap" disabled>SWAP SELECTED</button></div></main><aside class="side"><div class="panel"><div class="eyebrow">SCOREBOARD</div><div id="scores"></div></div><div class="panel"><div class="eyebrow">HOW TO PLAY</div><div class="rules"><div><b>1. Draw</b> from either pile on your turn.</div><div><b>2. Swap or discard</b> the card you drew.</div><div><b>3. Match pairs</b> to cancel their points.</div><div><b>Lowest score</b> wins after three rounds.</div></div><details class="values"><summary>CARD POINT VALUES</summary><div class="valuegrid"><span>King <b>0</b></span><span>Ace <b>1</b></span><span>2–10 <b>Face value</b></span><span>Jack <b>10</b></span><span>Queen <b>10</b></span><span>Matching pair <b>0 total</b></span></div></details></div><div class="panel"><div class="eyebrow">TABLE ACTIVITY</div><div class="log" id="activity"></div></div></aside></div></section></div>
+<section id="game" class="hidden"><div class="gamehead"><div><div class="eyebrow" id="roundLabel">ROUND 1 OF 3</div><h2>High-Low Grid</h2></div><div style="text-align:right"><div class="tag">TABLE</div><div class="roomcode" id="gameCode"></div></div></div><div class="seats" id="gameSeats"></div><div class="board"><main class="table"><div class="turnline" id="turnLine">Waiting for players…</div><div class="real-table"><div class="opponent-seat opponent-top" id="opponentTop"></div><div class="opponent-seat opponent-left" id="opponentLeft"></div><div class="center-zone"><div class="center-caption">CENTER OF THE TABLE</div><div class="pile"><div class="pileunit"><div class="tag">DRAW DECK</div><button class="pilebox draw" id="drawPile"><span class="deck-mark">✦</span><small>DRAW</small></button></div><div class="pileunit"><div class="tag">DISCARD PILE</div><button class="pilebox" id="discardPile">—</button></div><div class="pileunit"><div class="tag">KING PILE</div><div class="pilebox king-stack" id="kingPile">0 / 4</div></div></div><div class="drawn-wrap hidden" id="drawnWrap"><div class="drawn-label">YOUR DRAWN CARD</div><div id="drawnCard" class="drawn-card"></div></div></div><div class="opponent-seat opponent-right" id="opponentRight"></div><div class="your-seat"><div class="seat-label">YOUR SIDE · YOUR GRID</div><div class="cardhint">Choose a card in your grid after drawing to swap it.</div><div class="grid" id="myGrid"></div></div></div><div class="actionhint" id="actionHint">Your bottom cards will be revealed briefly at the start of each round.</div><div class="status" id="status"></div><div class="actions" id="turnActions"><button class="primary" id="swap" disabled>SWAP CARD</button><button class="ghost" id="discard" disabled>DISCARD DRAW</button><button class="ghost" id="zero">DECLARE ZERO</button></div><div class="actions hidden" id="shiftActions"><button class="primary" id="confirmShift" disabled>CONFIRM KING SHIFT</button></div><div class="actions hidden" id="hailActions"><button class="primary" id="hailSwap" disabled>SWAP SELECTED</button></div></main><aside class="side"><div class="panel"><div class="eyebrow">SCOREBOARD</div><div id="scores"></div></div><div class="panel"><div class="eyebrow">HOW TO PLAY</div><div class="rules"><div><b>1. Draw</b> from either pile on your turn.</div><div><b>2. Swap or discard</b> the card you drew.</div><div><b>3. Match pairs</b> to cancel their points.</div><div><b>Lowest score</b> wins after three rounds.</div></div><details class="values"><summary>CARD POINT VALUES</summary><div class="valuegrid"><span>King <b>0</b></span><span>Ace <b>1</b></span><span>2–10 <b>Face value</b></span><span>Jack <b>10</b></span><span>Queen <b>10</b></span><span>Matching pair <b>0 total</b></span></div></details></div><div class="panel"><div class="eyebrow">TABLE ACTIVITY</div><div class="log" id="activity"></div></div></aside></div></section></div>
 <div class="modal hidden" id="modal"><div class="modalbox"><div class="eyebrow" id="modalEyebrow">ROUND COMPLETE</div><h2 id="modalTitle"></h2><p id="modalText"></p><div id="modalBody"></div><div class="row" style="margin-top:16px"><button class="primary" id="modalAction">CONTINUE</button></div></div></div>
 <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script><script src="highlow.js"></script></body></html>
