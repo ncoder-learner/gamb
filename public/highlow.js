@@ -3,6 +3,7 @@ const SERVER='https://highlow-grid-server.onrender.com',socket=io(SERVER,{transp
 const $=id=>document.getElementById(id);let me=null,room=null,selected=0,drawn=null,mode='turn',shiftTop=0,shiftBottom=2,peeked=false;
 const call=(event,data={})=>new Promise(resolve=>socket.emit(event,data,r=>resolve(r||{})));
 function toast(s){$('status').textContent=s}
+async function copyText(value){try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value);return true}}catch(e){}try{const field=document.createElement('textarea');field.value=value;field.setAttribute('readonly','');field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();field.setSelectionRange(0,field.value.length);const ok=document.execCommand('copy');field.remove();return ok}catch(e){return false}}
 function show(id){['lobby','room','game'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function card(c,hidden=false){if(hidden||!c)return '<span>◆</span><small>HIDDEN</small>';const red=c.suit==='♥'||c.suit==='♦';return '<span style="color:'+(red?'#b63830':'#172019')+'">'+c.rank+c.suit+'</span><small>'+c.rank+' OF '+c.suit+'</small>'}
@@ -12,9 +13,10 @@ function showModal(type){$('modal').classList.remove('hidden');$('modalEyebrow')
 function error(r){if(!r.ok)toast(r.error||'Action failed.')}
 $('create').onclick=async()=>{const name=$('name').value.trim();if(!name)return toast('Enter your name first.');const r=await call('hlCreate',{name});error(r);if(r.ok){me=r.me;room=r.room;render()}};
 $('showJoin').onclick=()=>$('joinFields').classList.toggle('hidden');
+const inviteCode=new URLSearchParams(location.search).get('room');if(inviteCode){$('code').value=inviteCode.toUpperCase().slice(0,6);$('joinFields').classList.remove('hidden');$('showJoin').textContent='INVITE LINK DETECTED · JOIN TABLE';}
 $('join').onclick=async()=>{const name=$('name').value.trim(),code=$('code').value.trim().toUpperCase();if(!name||code.length!==6)return toast('Enter your name and 6-character code.');const r=await call('hlJoin',{name,code});error(r);if(r.ok){me=r.me;room=r.room;render()}};
 $('start').onclick=async()=>error(await call('hlStart',{room:room.code}));
-$('copy').onclick=()=>navigator.clipboard?.writeText(room.code).then(()=>toast('Room code copied.'));
+$('copy').onclick=async()=>{if(!room)return;const link=location.origin+location.pathname+'?room='+encodeURIComponent(room.code);const ok=await copyText(link);toast(ok?'Invite link copied. Send it to the other three players.':'Copy failed. Invite link: '+link)};
 $('leave').onclick=async()=>{await call('hlLeave',{room:room?.code});room=null;me=null;show('lobby')};
 $('drawPile').onclick=async()=>{const r=await call('hlDraw',{source:'draw'});error(r);if(r.ok){drawn=r.card;render();toast('Drawn '+r.card.rank+r.card.suit+' · choose swap or discard');}};
 $('discardPile').onclick=async()=>{const r=await call('hlDraw',{source:'discard'});error(r);if(r.ok){drawn=r.card;render();toast('Picked up '+r.card.rank+r.card.suit+' · choose swap or discard');}};
