@@ -483,7 +483,7 @@ function hlDeck(){return hlShuffle(HL_SUITS.flatMap(s=>HL_RANKS.map(r=>({rank:r,
 function hlValue(c){return c.rank==='K'?0:c.rank==='A'?1:['J','Q'].includes(c.rank)?10:Number(c.rank)}
 function hlScore(grid){const counts={};for(const c of grid)counts[c.rank]=(counts[c.rank]||0)+1;let score=0;for(const [rank,n] of Object.entries(counts))if(n%2)score+=hlValue({rank});return score}
 function hlPublic(room,viewer){return {code:room.code,status:room.status,phase:room.phase,round:room.round,turnId:room.turnId,hostId:room.hostId,kings:room.kings,discardTop:room.discard.at(-1)||null,roundScores:room.roundScores,totalScores:room.totalScores,log:room.log,players:room.players.map(p=>({id:p.id,name:p.name,connected:p.bot||p.connected,bot:!!p.bot,grid:p.id===viewer?p.grid:p.grid.map(()=>null),totalScore:p.totalScore}))}}
-function hlSend(room){for(const p of room.players){const s=p.socketId&&io.sockets.sockets.get(p.socketId);if(s)s.emit('hlState',{room:hlPublic(room,p.id),me:{id:p.id,name:p.name}})}for(const s of io.sockets.sockets.values())s.emit('hlRooms',{})}
+function hlSend(room){room.lastActivity=Date.now();for(const p of room.players){const s=p.socketId&&io.sockets.sockets.get(p.socketId);if(s)s.emit('hlState',{room:hlPublic(room,p.id),me:{id:p.id,name:p.name}})}for(const s of io.sockets.sockets.values())s.emit('hlRooms',{})}
 function hlLog(room,msg){room.log.push(msg);room.log=room.log.slice(-30)}
 function hlCurrent(room,socket){return room?.players.find(p=>p.socketId===socket.id)}
 function hlAdvance(room){const i=room.players.findIndex(p=>p.id===room.turnId);room.turnId=room.players[(i+1)%room.players.length].id;room.phase='turn';room.drawn=null;hlSend(room);hlRunBots(room)}
@@ -498,7 +498,7 @@ function hlBotStep(room){if(room.status!=='PLAYING')return;if(room.phase==='shif
 function hlRunBots(room){if(room.botTimer)clearTimeout(room.botTimer);room.botTimer=setTimeout(()=>hlBotStep(room),650)}
 io.on('connection',socket=>{
  socket.on('hlList',(_,ack)=>{const tables=[...highLowRooms.values()].filter(r=>r.status==='LOBBY'&&r.players.length<4&&r.players.some(p=>!p.bot&&p.connected&&p.socketId&&io.sockets.sockets.has(p.socketId))).map(r=>({code:r.code,host:r.players.find(p=>p.id===r.hostId)?.name||'Host',players:r.players.length,bots:r.players.some(p=>p.bot)})).sort((a,b)=>b.players-a.players);ack?.({ok:true,tables})});
- socket.on('hlCreate',({name}={},ack)=>{const clean=String(name||'').trim().slice(0,18);if(!clean)return ack?.({ok:false,error:'Enter a name.'});let code;do{code=crypto.randomBytes(3).toString('hex').toUpperCase()}while(highLowRooms.has(code));const p={id:uid('hlp'),name:clean,socketId:socket.id,connected:true,bot:false,grid:[],peeked:false,totalScore:0,shiftPick:null,drawn:null};const room={code,hostId:p.id,players:[p],status:'LOBBY',phase:'lobby',round:1,kings:0,draw:[],discard:[],turnId:null,roundScores:{},log:[],shiftResume:null,botTimer:null};highLowRooms.set(code,room);socket.join('hl:'+code);socket.data.hlRoom=code;socket.data.hlPlayer=p.id;hlSend(room);ack?.({ok:true,room:hlPublic(room,p.id),me:{id:p.id,name:p.name}})});
+ socket.on('hlCreate',({name}={},ack)=>{const clean=String(name||'').trim().slice(0,18);if(!clean)return ack?.({ok:false,error:'Enter a name.'});let code;do{code=crypto.randomBytes(3).toString('hex').toUpperCase()}while(highLowRooms.has(code));const p={id:uid('hlp'),name:clean,socketId:socket.id,connected:true,bot:false,grid:[],peeked:false,totalScore:0,shiftPick:null,drawn:null};const room={code,hostId:p.id,players:[p],status:'LOBBY',phase:'lobby',round:1,kings:0,draw:[],discard:[],turnId:null,roundScores:{},log:[],shiftResume:null,botTimer:null,createdAt:Date.now(),lastActivity:Date.now()};highLowRooms.set(code,room);socket.join('hl:'+code);socket.data.hlRoom=code;socket.data.hlPlayer=p.id;hlSend(room);ack?.({ok:true,room:hlPublic(room,p.id),me:{id:p.id,name:p.name}})});
  socket.on('hlJoin',({name,code}={},ack)=>{const room=highLowRooms.get(String(code||'').toUpperCase()),clean=String(name||'').trim().slice(0,18);if(!room||room.status!=='LOBBY')return ack?.({ok:false,error:'Table not found or already started.'});if(room.players.length>=4)return ack?.({ok:false,error:'This table is full.'});if(!clean)return ack?.({ok:false,error:'Enter a name.'});const p={id:uid('hlp'),name:clean,socketId:socket.id,connected:true,bot:false,grid:[],peeked:false,totalScore:0,shiftPick:null,drawn:null};room.players.push(p);socket.join('hl:'+room.code);socket.data.hlRoom=room.code;socket.data.hlPlayer=p.id;hlSend(room);ack?.({ok:true,room:hlPublic(room,p.id),me:{id:p.id,name:p.name}})});
  socket.on('hlFillBots',({room:code}={},ack)=>{const room=highLowRooms.get(code),p=hlCurrent(room,socket);if(!room||!p||p.id!==room.hostId||room.status!=='LOBBY')return ack?.({ok:false,error:'Only the host can fill an open lobby.'});const added=4-room.players.length;for(let i=0;i<added;i++){const n=room.players.filter(x=>x.bot).length+1;room.players.push({id:uid('hlbot'),name:'Grid Bot '+n,bot:true,connected:true,socketId:null,grid:[],peeked:false,totalScore:0,shiftPick:null,drawn:null})}hlSend(room);ack?.({ok:true,added})});
  socket.on('hlStart',({room:code}={},ack)=>{const room=highLowRooms.get(code),p=hlCurrent(room,socket);if(!room||!p||room.hostId!==p.id)return ack?.({ok:false,error:'Only the host can start.'});if(room.players.length!==4)return ack?.({ok:false,error:'Fill all four seats before starting.'});room.round=1;room.players.forEach(p=>p.totalScore=0);hlDeal(room);ack?.({ok:true})});
@@ -513,6 +513,36 @@ io.on('connection',socket=>{
  socket.on('hlLeave',({room:code}={},ack)=>{const room=highLowRooms.get(code),p=hlCurrent(room,socket);if(room&&p){room.players=room.players.filter(x=>x.id!==p.id);socket.leave('hl:'+code);if(!room.players.length){clearTimeout(room.botTimer);highLowRooms.delete(room.code)}else{if(room.hostId===p.id)room.hostId=room.players.find(x=>!x.bot)?.id||room.players[0].id;hlSend(room)}}socket.data.hlRoom=null;socket.data.hlPlayer=null;ack?.({ok:true})});
  socket.on('disconnect',()=>{const room=highLowRooms.get(socket.data.hlRoom),p=hlCurrent(room,socket);if(room&&p){p.connected=false;if(room.status==='LOBBY'&&room.hostId===p.id){room.players=room.players.filter(x=>x.id!==p.id);if(!room.players.length)highLowRooms.delete(room.code);else room.hostId=room.players.find(x=>!x.bot)?.id||room.players[0].id}hlSend(room)}});
 });
+
+// Expire High-Low Grid tables: empty lobbies, idle tables, and completed games are removed automatically.
+function hlDeleteRoom(room,reason='Table expired.'){
+  if(!room||!highLowRooms.has(room.code))return;
+  if(room.botTimer)clearTimeout(room.botTimer);
+  for(const p of room.players){
+    const s=p.socketId&&io.sockets.sockets.get(p.socketId);
+    if(s){s.leave('hl:'+room.code);if(s.data.hlRoom===room.code){s.data.hlRoom=null;s.data.hlPlayer=null;}s.emit('hlRoomClosed',{code:room.code,reason});}
+  }
+  highLowRooms.delete(room.code);
+}
+setInterval(()=>{
+  const now=Date.now();
+  for(const room of [...highLowRooms.values()]){
+    const connectedHumans=room.players.filter(p=>!p.bot&&p.connected&&p.socketId&&io.sockets.sockets.has(p.socketId));
+    const idleFor=now-(room.lastActivity||room.createdAt||now);
+    if(room.phase==='gameEnd'||room.status==='DONE'){
+      if(idleFor>=5*60*1000)hlDeleteRoom(room,'This completed table was cleared.');
+      continue;
+    }
+    if(room.status==='LOBBY'){
+      if(!connectedHumans.length&&idleFor>=60*1000)hlDeleteRoom(room,'This empty table expired.');
+      else if(idleFor>=15*60*1000)hlDeleteRoom(room,'This inactive table expired.');
+      continue;
+    }
+    if(room.status==='PLAYING'&&!connectedHumans.length&&idleFor>=2*60*1000){
+      hlDeleteRoom(room,'This abandoned game was cleared.');
+    }
+  }
+},15000).unref?.();
 
 // Expire stale invitations and destroy abandoned rooms after a short reconnect grace period.
 setInterval(()=>{const now=Date.now();for(const room of [...rooms.values()]){room.joinRequests=(room.joinRequests||[]).filter(r=>now-r.at<90000&&io.sockets.sockets.has(r.socketId));const hasHuman=room.players.some(p=>!p.bot&&p.connected&&p.socketId&&io.sockets.sockets.has(p.socketId));if(hasHuman){room.abandonedAt=null;continue}const grace=room.status==='LOBBY'?60000:120000;if(!room.abandonedAt){const times=room.players.filter(p=>!p.bot&&Number.isFinite(p.disconnectedAt)).map(p=>p.disconnectedAt);room.abandonedAt=times.length?Math.max(...times):now-grace}if(now-room.abandonedAt>=grace){for(const p of [...room.players])removePlayer(room,p);rooms.delete(room.code)}}},15000).unref?.();
