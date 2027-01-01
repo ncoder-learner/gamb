@@ -11,13 +11,17 @@ test('High-Low Grid is the only public home experience',()=>{
 test('mobile game page contains the full table and responsive layout',()=>{
  const html=read('public/highlow.html');
  for(const id of ['lobby','room','game','opponentTop','opponentLeft','opponentRight','myGrid','drawPile','discardPile','scores','activity'])assert.ok(html.includes('id="'+id+'"'),id);
- assert.match(html,/@media\(max-width:760px\)/);\n assert.match(html,/drawnWrap/);\n assert.match(html,/100dvh/);
+ assert.match(html,/@media\(max-width:760px\)/);
+ assert.match(html,/drawnWrap/);
+ assert.match(html,/100dvh/);
  assert.match(html,/<details class="values">/);
 });
 test('front end connects to High-Low server and supports live tables and bots',()=>{
  const js=read('public/highlow.js');
  for(const marker of ["'hlList'","'hlCreate'","'hlJoin'","'hlFillBots'","'hlStart'","'hlDraw'","'hlSwap'","'hlDiscard'","'hlZero'","'hlHail'","'hlShift'","'hlNext'"])assert.ok(js.includes(marker),marker);
- assert.match(js,/data-join/);\n assert.match(js,/YOUR TURN · DRAW A CARD/);\n assert.match(js,/drawnWrap/);
+ assert.match(js,/data-join/);
+ assert.match(js,/YOUR TURN · DRAW A CARD/);
+ assert.match(js,/drawnWrap/);
  assert.match(js,/FILL WITH BOTS/);
 });
 test('bottom cards reveal automatically for ten seconds and re-hide',()=>{
