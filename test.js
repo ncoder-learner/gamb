@@ -10,7 +10,7 @@ test('High-Low Grid is the only public home experience',()=>{
 });
 test('mobile game page contains the full table and responsive layout',()=>{
  const html=read('public/highlow.html');
- for(const id of ['lobby','room','game','opponentBoards','myGrid','drawPile','discardPile','scores','activity'])assert.ok(html.includes('id="'+id+'"'),id);
+ for(const id of ['lobby','room','game','opponentTop','opponentLeft','opponentRight','myGrid','drawPile','discardPile','scores','activity'])assert.ok(html.includes('id="'+id+'"'),id);
  assert.match(html,/@media\(max-width:760px\)/);
  assert.match(html,/<details class="values">/);
 });
