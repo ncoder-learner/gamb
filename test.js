@@ -23,7 +23,7 @@ test('front end connects to High-Low server and supports live tables and bots',(
 test('bottom cards reveal automatically for ten seconds and re-hide',()=>{
  const js=read('public/highlow.js');
  assert.match(js,/revealUntil=Date\.now\(\)\+10000/);
- assert.match(js,/setTimeout\(\(\)=>\{revealUntil=0;render\(\)\},10050\)/);
+ assert.match(js,/setTimeout\(\(\)=>\{revealUntil=0;revealIndices=\[\];render\(\)\},10050\)/);
 });
 test('server only registers High-Low Grid events and has no wagering systems',()=>{
  const server=read('server.js');
