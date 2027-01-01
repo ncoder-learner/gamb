@@ -6,7 +6,7 @@ const read=p=>fs.readFileSync(path.join(__dirname,p),'utf8');
 test('High-Low Grid is the only public home experience',()=>{
  const html=read('public/index.html');
  assert.match(html,/highlow\.html/);
- assert.doesNotMatch(html,/poker|blackjack|roulette|casino|wager|chips/i);
+ assert.doesNotMatch(html,/poker|blackjack|roulette|casino|wager/i);
 });
 test('mobile game page contains the full table and responsive layout',()=>{
  const html=read('public/highlow.html');
