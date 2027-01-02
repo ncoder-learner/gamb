@@ -22,6 +22,9 @@ test('front end connects to High-Low server and supports live tables and bots',(
  assert.match(js,/data-join/);
  assert.match(js,/YOUR TURN · DRAW A CARD/);
  assert.match(js,/drawnWrap/);
+ assert.match(js,/CONFIRM ZERO/);
+ assert.match(js,/Correct: everyone else gets one final swap/);
+ assert.doesNotMatch(js,/window\.confirm/);
  assert.match(js,/FILL WITH BOTS/);
 });
 test('bottom cards reveal automatically for ten seconds and re-hide',()=>{
@@ -35,6 +38,8 @@ test('server only registers High-Low Grid events and has no wagering systems',()
  assert.match(server,/hlFillBots/);
  assert.match(server,/hlList/);
  assert.match(server,/hlScore/);
+ assert.match(server,/correct:false,score/);
+ assert.match(server,/correct:true/);
  assert.doesNotMatch(server,/poker|blackjack|roulette|quickGame|wager|tokens|chips/i);
 });
 test('vacant, inactive, abandoned, and completed tables expire',()=>{
